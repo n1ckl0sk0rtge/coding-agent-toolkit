@@ -38,3 +38,7 @@ Plugins → ⚙ → Install Plugin from Disk…**. Restart the IDE when prompted
 
 Previously named **OpenCode Selection Reference**. The plugin ID and **Copy Code
 Reference** action ID are retained for existing installations and keybindings.
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
