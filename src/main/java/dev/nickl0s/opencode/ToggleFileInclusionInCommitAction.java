@@ -53,8 +53,8 @@ public final class ToggleFileInclusionInCommitAction extends AnAction implements
             return findTrackedFileToggle(localRequest);
         }
 
-        // Added files have a one-sided diff and use the Commit tree's whole-file inclusion model.
-        return findAddedFileToggle(context.getProject(), request.getUserData(ChangeDiffRequestProducer.CHANGE_KEY));
+        // Use the Commit tree for one-sided diffs of added and deleted files.
+        return findWholeFileToggle(context.getProject(), request.getUserData(ChangeDiffRequestProducer.CHANGE_KEY));
     }
 
     private static @Nullable Runnable findTrackedFileToggle(LocalChangeListDiffRequest request) {
@@ -70,11 +70,14 @@ public final class ToggleFileInclusionInCommitAction extends AnAction implements
         return () -> tracker.setExcludedFromCommit(changelistId, state == ExclusionState.ALL_INCLUDED);
     }
 
-    private static @Nullable Runnable findAddedFileToggle(@Nullable Project project, @Nullable Change change) {
-        // Only newly added files use the whole-file fallback.
-        if (project == null || change == null || change.getType() != Change.Type.NEW) return null;
+    private static @Nullable Runnable findWholeFileToggle(@Nullable Project project, @Nullable Change change) {
+        // Whole-file inclusion applies to changes with only a before or after revision.
+        if (project == null || change == null
+                || (change.getType() != Change.Type.NEW && change.getType() != Change.Type.DELETED)) {
+            return null;
+        }
 
-        // Look up the added file in the Commit tree so a stale diff cannot toggle a different entry.
+        // Look up the change in the Commit tree so a stale diff cannot toggle a different entry.
         if (!(ChangesViewManager.getInstanceEx(project).getOrCreateCommitChangesView()
                 .getPanel() instanceof ChangesViewPanel panel)) {
             return null;
